@@ -201,8 +201,9 @@ LNL.go(url)
 
 ## 9. Supabase
 
-- URL: ( Supabase 프로젝트 URL )
-- anon 키: ( anon 공개 키 ) — 공개해도 되는 키다. `lnl.js`에 넣는다.
+- 프로젝트: `lnl-living-dorm` (서울 리전)
+- URL: `https://lifdpwfjevptvcfztwra.supabase.co`
+- anon 키: `shared/lnl.js`의 `SUPABASE_ANON_KEY` — 공개해도 되는 키다. 비우면 데모 모드로 돌아간다.
 - service_role 키는 **절대 코드에 넣지 않는다.**
 
 | 테이블 | 열 | 쓰는 곳 |

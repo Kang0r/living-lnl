@@ -8,8 +8,8 @@
 - 관객 참여: [`/live/`](https://kang0r.github.io/living-lnl/live/) · 발표 화면: [`/live/screen/`](https://kang0r.github.io/living-lnl/live/screen/)
 - 작업 규칙과 사양은 [`CLAUDE.md`](CLAUDE.md)를 먼저 읽어 주세요.
 
-> 지금은 Supabase 연결 전이라 **데모 모드**로 동작합니다. 기록과 접속자가 가짜로 만들어지고,
-> 관객 참여 신호는 같은 브라우저의 탭끼리만 오갑니다.
+> **실제 데이터로 동작합니다.** Supabase 프로젝트 `lnl-living-dorm`에 기록·호실 불빛·한 줄 남기기가 쌓이고,
+> 접속자 수(Presence)와 관객 신호(Broadcast)는 Supabase Realtime으로 모든 기기에 퍼집니다.
 
 ## 화면 구성
 
@@ -69,11 +69,9 @@ python -m http.server 8000
 
 ## Supabase 연결 (총괄)
 
-1. Supabase 프로젝트를 만들고 **SQL Editor**에서 [`supabase/schema.sql`](supabase/schema.sql)을 실행한다.
-   (events·pieces·dorm_lights·meetups 테이블, RLS, Realtime 설정)
-2. [`shared/lnl.js`](shared/lnl.js) 맨 위의 `SUPABASE_URL`, `SUPABASE_ANON_KEY`에 프로젝트 URL과 **anon 키**를 넣는다.
-   service_role 키는 절대 넣지 않는다.
-3. 두 값이 채워지면 데모 모드가 꺼지고 실제 기록·Presence(`lnl-presence`)·Broadcast(`lnl-live`)를 쓴다.
+- 프로젝트 `lnl-living-dorm` — 연결 완료. 테이블·RLS·Realtime은 [`supabase/schema.sql`](supabase/schema.sql)과 같다.
+- [`shared/lnl.js`](shared/lnl.js) 맨 위에 URL과 **anon 키**가 들어 있다. service_role 키는 절대 넣지 않는다.
+- 시험할 때 남긴 기록은 Supabase 대시보드 Table Editor에서 지운다. 두 값을 비우면 데모 모드로 돌아간다.
 
 ## 배포 (Vercel)
 
@@ -84,7 +82,6 @@ python -m http.server 8000
 ## 아직 정해지지 않은 것
 
 - 통합 사이트 주소 (Vercel 도메인) — 정해지면 방 앱 연결 코드의 `(통합 사이트 주소)`를 바꾼다.
-- Supabase 프로젝트 URL·anon 키
 - 인트로의 'LnL 홈페이지 요소'는 지금 금박 조각으로 대신했다. 실제 홈페이지 캡처 이미지를 쓸지 정하기.
 - `meetups` 테이블 열과 '참여' 방식 (끼리 앱 담당과 상의)
 

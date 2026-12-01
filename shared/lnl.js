@@ -7,10 +7,10 @@
   if (window.LNL && window.LNL.__loaded) return;
 
   // ── 설정 ──────────────────────────────────────────────
-  // ( Supabase 프로젝트 URL ), ( anon 공개 키 ) — 정해지면 여기에 넣는다.
-  // 둘 중 하나라도 비어 있으면 '데모 모드'로 동작한다 (같은 브라우저 탭끼리만 신호가 오간다).
-  var SUPABASE_URL = '';
-  var SUPABASE_ANON_KEY = '';
+  // Supabase 프로젝트 lnl-living-dorm. anon 키는 공개해도 되는 키다 (RLS로 추가·읽기만 허용).
+  // service_role 키는 절대 넣지 않는다. 둘 중 하나라도 비우면 '데모 모드'로 동작한다.
+  var SUPABASE_URL = 'https://lifdpwfjevptvcfztwra.supabase.co';
+  var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpZmRwd2ZqZXZwdHZjZnp0d3JhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNzkxMjEsImV4cCI6MjExMTY1NTEyMX0.NfnAJwX6yHea_sVRd56OyYjmK5GkOdE_Gty1oRgY_fQ';
   var SUPABASE_ESM = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
 
   var ROOMS = {
