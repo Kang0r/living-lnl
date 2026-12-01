@@ -7,6 +7,7 @@ const FALLBACK = {
   night: '#141A2E', paper: '#F6F1E6', ink: '#22201C', gold: '#C9A24A', 'gold-light': '#F2D58A',
   'room-cafeteria': '#E07A5F', 'room-meetup': '#F2A65A', 'room-study': '#5B8DEF',
   'room-recycle': '#6BAA75', 'room-wall': '#B07BD9', 'room-lounge': '#4FB3BF',
+  'room-gallery': '#C75B7A',
 };
 export const colors = { room: {} };
 
@@ -31,7 +32,7 @@ export function loadColors() {
   colors.ink = get('ink');
   colors.gold = get('gold');
   colors.goldLight = get('gold-light');
-  for (const id of ['cafeteria', 'meetup', 'study', 'recycle', 'wall', 'lounge']) {
+  for (const id of ['cafeteria', 'meetup', 'study', 'recycle', 'wall', 'lounge', 'gallery']) {
     colors.room[id] = get('room-' + id);
   }
   buildPalettes();
@@ -41,7 +42,11 @@ export function loadColors() {
 // 919C동(왼쪽)과 919D동(오른쪽) 두 동, 각 1~9층, 층마다 방 4개가 나란히 있다.
 //   C동: 15·16·17·18호 / D동: 19·20·21·22호 → 3층 15호 = 'C315'
 // 두 동 아래를 잇는 저층부에 공용 공간 6곳(방 앱으로 들어가는 곳)이 있다.
-export const BUILDING = { w: 88, h: 100 };
+// 오른쪽 끝(x 89~104)에는 저층부에 붙은 '미술관 별관'이 있다 (제안 위치, 확정 전)
+export const BUILDING = { w: 104, h: 100 };
+const MAIN_W = 88; // 두 동과 저층부가 차지하는 폭
+const GALLERY_X = 89; // 미술관 별관 왼쪽 끝 (저층부 오른쪽 외곽선과 맞닿음)
+const GALLERY_W = 16;
 export const TOWERS = [
   { dorm: 'C', x: 0, first: 15 },
   { dorm: 'D', x: 47, first: 19 },
@@ -79,8 +84,15 @@ for (const [room, sx] of FACILITIES) {
   WINDOWS.push({ room, x: sx + 7, y: PODIUM_Y + 5, w: 4, h: 6 });
 }
 
+// 미술관 별관 창문 (전시장 유리창 2개)
+WINDOWS.push({ room: 'gallery', x: GALLERY_X + 3, y: PODIUM_Y + 6, w: 4, h: 6 });
+WINDOWS.push({ room: 'gallery', x: GALLERY_X + 9, y: PODIUM_Y + 6, w: 4, h: 6 });
+
 // 눌리는 공용 공간 영역 (rooms.js가 쓴다)
-export const ZONES = FACILITIES.map(([room, sx]) => ({ room, x: sx, y: PODIUM_Y, w: SECTION_W, h: 16 }));
+export const ZONES = [
+  ...FACILITIES.map(([room, sx]) => ({ room, x: sx, y: PODIUM_Y, w: SECTION_W, h: 16 })),
+  { room: 'gallery', x: GALLERY_X, y: PODIUM_Y + 1, w: GALLERY_W, h: 15 },
+];
 
 // 화면(CSS px) 좌표에 있는 호실 창문 (없으면 null)
 export function dormWindowAt(x, y) {
@@ -410,15 +422,23 @@ function drawBuilding(g, b) {
   g.fillStyle = b.floorNum;
   for (let f = 1; f <= FLOORS; f++) {
     drawText(g, String(f), bx - 5, by + floorTop(f) + 2);
-    drawText(g, String(f), bx + BUILDING.w + 2, by + floorTop(f) + 2);
+    drawText(g, String(f), bx + MAIN_W + 2, by + floorTop(f) + 2);
   }
 
   // 저층부 (공용 공간)
-  R(-2, PODIUM_Y, BUILDING.w + 4, 1, b.outline);
-  R(-2, PODIUM_Y + 1, BUILDING.w + 4, 1, b.roof);
-  R(-1, PODIUM_Y + 2, BUILDING.w + 2, 14, b.base);
+  R(-2, PODIUM_Y, MAIN_W + 4, 1, b.outline);
+  R(-2, PODIUM_Y + 1, MAIN_W + 4, 1, b.roof);
+  R(-1, PODIUM_Y + 2, MAIN_W + 2, 14, b.base);
   R(-2, PODIUM_Y + 2, 1, 14, b.outline);
-  R(BUILDING.w + 1, PODIUM_Y + 2, 1, 14, b.outline);
+  R(MAIN_W + 1, PODIUM_Y + 2, 1, 14, b.outline);
+
+  // 미술관 별관: 저층부보다 한 칸 낮은 지붕, 미술관 색 띠, 액자 모양 창
+  const gx = GALLERY_X + 1;
+  R(gx - 1, PODIUM_Y + 2, GALLERY_W, 1, b.outline);
+  R(gx - 1, PODIUM_Y + 3, GALLERY_W, 1, b.roof);
+  R(gx, PODIUM_Y + 4, GALLERY_W - 2, 12, b.base);
+  R(gx, PODIUM_Y + 4, GALLERY_W - 2, 1, css(colors.room.gallery));
+  R(gx + GALLERY_W - 2, PODIUM_Y + 2, 1, 14, b.outline);
   for (const [room, sx] of FACILITIES) {
     R(sx, PODIUM_Y + 2, SECTION_W - 1, 1, css(colors.room[room]));
     R(sx + SECTION_W - 1, PODIUM_Y + 2, 1, 14, b.wallShade);

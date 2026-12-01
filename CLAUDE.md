@@ -58,6 +58,7 @@ LnL 생활관을 미디어아트로 그린 **메인 화면** 안에 조원들이
 /assets/                 이미지·소리
 /supabase/schema.sql     테이블·RLS·Realtime 설정 SQL (총괄)
 /examples/room.html      방 앱 연결 예시
+/gallery/index.html      미술관 — 미디어아트 작품 5점 액자 (작품 데이터는 main/rooms.js)
 ```
 
 각자 맡은 파일만 고친다. `shared/` 수정은 총괄(강현서(전기))만 한다.
@@ -74,6 +75,8 @@ LnL 생활관을 미디어아트로 그린 **메인 화면** 안에 조원들이
   - 건물 가운데 문 바로 아래에 **[들어가기]** 버튼이 있다. 누르면 금박 모자이크 전환 후 **로비 화면**(공용 공간 6곳 카드)이 뜬다.
     로비는 주소 `#lobby`로 바로 열 수 있고, [생활관으로]·뒤로 가기·Esc로 닫힌다.
   - 로비 카드나 저층부 칸을 누르면 앱 선택 패널이 뜨고, 고른 앱은 새 탭에서 열린다. 앱 오른쪽 [만든이]를 누르면 만든 사람 이름이 나온다.
+- **미술관 별관 (제안, 확정 전):** 저층부 오른쪽 끝(건물 기준 x 89~104)에 한 칸 낮은 별관을 붙이고 창문 2개를 둔다.
+  누르면 앱 패널 대신 금박 전환(`LNL.go`)으로 `/gallery/`에 들어간다. 로비에도 '미술관' 카드가 생긴다.
 - 제목 '살아있는 생활관' 오른쪽에 픽셀 모자이크 LnL 로고(`assets/lnl-logo.svg`)를 둔다. 공식 로고 파일이 생기면 이 파일만 바꾼다.
 - 창문 좌표는 `main/scene.js`에서 `WINDOWS` 배열로 내보낸다. `lights.js`가 이 좌표를 쓴다.
   - 형식: `{ room: 'cafeteria', x, y, w, h }` — 호실 창문은 `room: 'dorm'`에 `key, dorm, floor, num`이 더 붙는다.
@@ -126,10 +129,18 @@ LnL 생활관을 미디어아트로 그린 **메인 화면** 안에 조원들이
 | recycle | 분리수거장 | 분리수거 도우미 | 김한결 | https://poetic-sherbet-abd6cb.netlify.app/ |
 | wall | 기록의 벽 | 오늘의 조각 | 이지민 | https://pieces-of-today.vercel.app/ |
 | lounge | 라운지 | My Mix | 김성민 | https://my-mix-player.snu-chatgpt-5678.chatgpt.site/ |
+| gallery | 미술관 | 기억하는 연못 (pond) | 김규호 | https://chomio.github.io/handheld-tide/ |
+| gallery | 미술관 | 바람이 머무는 오후 (wind) | 조민경 | https://joemg1011.github.io/-/media-art-new.html |
+| gallery | 미술관 | 데굴데굴 (roll) | 이지민 | https://jiminiya794.github.io/Roll/index.html |
+| gallery | 미술관 | PLASTIC BLOOM (bloom) | 이수민 | https://ss003777.github.io/media-art-installation/ |
+| gallery | 미술관 | Box (box) | 강현서 | https://kang0r.github.io/box/ |
 
 - 어느 방이든(앱이 하나뿐인 방도) 방을 누르면 앱을 고르는 작은 패널을 띄운다.
 - 메인 화면에서 방 앱은 **새 탭**에서 연다 (`<a target="_blank" rel="noopener">`). 메인 생활관은 원래 탭에 그대로 남는다.
 - `LNL.go(url)`(금박 전환 후 같은 탭에서 이동)은 방 앱의 [생활관으로] 버튼 등에서 쓴다.
+- **미술관(gallery)은 예외:** 앱 패널 없이 `/gallery/` 페이지로 금박 전환해 들어간다 (rooms.js의 `page`).
+  작품은 세미나 2회차 미디어아트이고, 항목 형식은 다른 방 앱과 같은 `title·owner·url`에 `id·how(상호작용)·mobile`을 더한다.
+  액자를 누르면 `LNL.emit('gallery', 'view_work')` 후 `LNL.go(작품 주소)`로 같은 탭에서 연다. 작품 사이트에는 상단바가 없으므로 '뒤로 가기' 안내를 단다.
 
 ## 7. 디자인 규칙
 
@@ -148,6 +159,7 @@ LnL 생활관을 미디어아트로 그린 **메인 화면** 안에 조원들이
 | `--room-recycle` | #6BAA75 | 분리수거장 |
 | `--room-wall` | #B07BD9 | 기록의 벽 |
 | `--room-lounge` | #4FB3BF | 라운지 |
+| `--room-gallery` | #C75B7A | 미술관 |
 
 - 새 색을 만들지 말고 위 변수만 쓴다.
 - 글꼴: 메인 생활관·관객 참여 화면은 픽셀 글꼴 **갈무리**(본문 Galmuri11, 제목 Galmuri14 — `--lnl-font-pixel`, `--lnl-font-pixel-title`).
@@ -177,8 +189,8 @@ LNL.header(roomName)
 
 LNL.emit(room, action)
 // events 테이블에 한 줄 기록한다. 실패해도 앱 동작을 막지 않는다 (조용히 무시).
-// room: 'cafeteria' | 'meetup' | 'study' | 'recycle' | 'wall' | 'lounge'
-// action: 짧은 영문 소문자 (예: 'view_menu', 'join', 'start_timer', 'search', 'post_piece', 'play')
+// room: 'cafeteria' | 'meetup' | 'study' | 'recycle' | 'wall' | 'lounge' | 'gallery'
+// action: 짧은 영문 소문자 (예: 'view_menu', 'join', 'start_timer', 'search', 'post_piece', 'play', 'view_work')
 
 LNL.go(url)
 // 금박 전환 효과 후 url로 이동한다.

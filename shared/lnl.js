@@ -19,7 +19,8 @@
     study: '스터디룸',
     recycle: '분리수거장',
     wall: '기록의 벽',
-    lounge: '라운지'
+    lounge: '라운지',
+    gallery: '미술관'
   };
   var WEATHER_LABEL = { clear: '맑음', cloudy: '흐림', rain: '비', snow: '눈' };
 
@@ -207,6 +208,8 @@
     function move() {
       if (moved) return;
       moved = true;
+      // 같은 사이트 안 이동(예: 생활관 → 미술관)이면 도착한 페이지가 금박을 걷어 낸다
+      storageSet('sessionStorage', 'lnl-reveal', String(Date.now()));
       location.href = url;
     }
     if (reduceMotion) { move(); return; }
@@ -291,7 +294,13 @@
 
   // 생활관에서 방으로 들어왔거나, 방에서 생활관으로 돌아왔을 때 모자이크를 걷는다
   function revealOnArrival() {
-    if (reduceMotion || !document.referrer) return;
+    if (reduceMotion) return;
+    var flag = Number(storageGet('sessionStorage', 'lnl-reveal'));
+    if (flag) {
+      storageSet('sessionStorage', 'lnl-reveal', '');
+      if (Date.now() - flag < 5000) { mosaic('reveal'); return; }
+    }
+    if (!document.referrer) return;
     var from;
     try { from = new URL(document.referrer).origin; } catch (e) { return; }
     var baseOrigin = new URL(BASE).origin;

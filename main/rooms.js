@@ -47,6 +47,20 @@ export const ROOMS = [
       { title: 'My Mix', owner: '김성민', url: 'https://my-mix-player.snu-chatgpt-5678.chatgpt.site/' },
     ],
   },
+  {
+    // 미술관: 세미나 2회차 미디어아트 작품. 앱 패널 대신 page(/gallery/)로 금박 전환해 들어간다.
+    // 작품 항목은 다른 방의 앱과 같은 형식(title·owner·url)에 id·how(상호작용)·mobile(휴대폰 추천)을 더한다.
+    id: 'gallery',
+    name: '미술관',
+    page: 'gallery/',
+    apps: [
+      { id: 'pond', title: '기억하는 연못', owner: '김규호', url: 'https://chomio.github.io/handheld-tide/', how: '손끝을 따라 헤엄치는 비단잉어 — 터치하거나 휴대폰을 기울여 보세요', mobile: true },
+      { id: 'wind', title: '바람이 머무는 오후', owner: '조민경', url: 'https://joemg1011.github.io/-/media-art-new.html', how: '커서를 움직여 바람의 방향을 바꿔 보세요' },
+      { id: 'roll', title: '데굴데굴', owner: '이지민', url: 'https://jiminiya794.github.io/Roll/index.html', how: '몸을 만 사람들이 마우스를 따라 굴러가요' },
+      { id: 'bloom', title: 'PLASTIC BLOOM', owner: '이수민', url: 'https://ss003777.github.io/media-art-installation/', how: '재활용 재료로 만든 꽃 — 돌리고 눌러 보세요' },
+      { id: 'box', title: 'Box', owner: '강현서', url: 'https://kang0r.github.io/box/', how: '' },
+    ],
+  },
 ];
 
 const byId = Object.fromEntries(ROOMS.map((r) => [r.id, r]));
@@ -81,7 +95,7 @@ export function mountLobby(list, dialog, { onHover } = {}) {
     name.textContent = room.name;
     const apps = document.createElement('span');
     apps.className = 'lobby-room__apps';
-    apps.textContent = room.apps.map((a) => a.title).join(' · ');
+    apps.textContent = room.page ? `작품 ${room.apps.length}점` : room.apps.map((a) => a.title).join(' · ');
 
     btn.append(icon, name, apps);
     btn.addEventListener('click', () => openRoom(room.id));
@@ -95,10 +109,15 @@ export function mountLobby(list, dialog, { onHover } = {}) {
   }
 }
 
-// 방을 누르면 앱 개수와 상관없이 항상 고르기 패널을 띄운다. 앱은 새 탭에서 열린다.
+// 방을 누르면 앱 고르기 패널을 띄운다 (자기 페이지가 있는 미술관은 예외). 앱은 새 탭에서 열린다.
 export function openRoom(id) {
   const room = byId[id];
   if (!room) return;
+  // 미술관처럼 자기 페이지가 있는 방은 금박 전환으로 그 페이지에 들어간다
+  if (room.page) {
+    window.LNL.go(new URL(room.page, window.LNL.base).href);
+    return;
+  }
   if (!panel) {
     window.open(room.apps[0].url, '_blank', 'noopener');
     return;
