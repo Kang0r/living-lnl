@@ -6,7 +6,7 @@ import { WINDOWS, BUILDING, view, colors, mix, css, state as scene } from './sce
 
 export const K = 3; // 기록 K개마다 창문 하나 (CLAUDE.md 5-3)
 const MAX_PARTICLES = 200;
-const ROOM_IDS = ['cafeteria', 'meetup', 'study', 'recycle', 'wall', 'lounge'];
+const ROOM_IDS = ['cafeteria', 'meetup', 'study', 'recycle', 'wall', 'lounge', 'gallery'];
 const LNL = window.LNL;
 const calm = LNL.reduceMotion;
 
@@ -181,7 +181,7 @@ function accent(w) {
 // 소용돌이 중심들 (건물 기준 논리 좌표). 클림트의 소용돌이 문양처럼 서로 반대로 돈다.
 const VORTEX = [
   { x: -14, y: 34, r: 13 },
-  { x: BUILDING.w + 12, y: 40, r: 14 },
+  { x: BUILDING.w - 4, y: 40, r: 14 },
   { x: 44, y: -14, r: 18 },
   { x: 20, y: -6, r: 10 },
   { x: 68, y: -6, r: 10 },

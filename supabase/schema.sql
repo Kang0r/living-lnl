@@ -5,7 +5,7 @@
 -- 모든 방 앱의 기록 → 메인 창문 불빛
 create table if not exists public.events (
   id bigint generated always as identity primary key,
-  room text not null check (room in ('cafeteria', 'meetup', 'study', 'recycle', 'wall', 'lounge')),
+  room text not null check (room in ('cafeteria', 'meetup', 'study', 'recycle', 'wall', 'lounge', 'gallery')),
   action text not null check (char_length(action) between 1 and 40),
   created_at timestamptz not null default now()
 );
@@ -74,3 +74,9 @@ create policy "meetups 추가" on public.meetups for insert to anon with check (
 
 -- 새 기록을 Realtime으로 받기 (메인 창문 반짝임, 호실 불빛, 기록의 벽)
 alter publication supabase_realtime add table public.events, public.pieces, public.dorm_lights;
+
+-- 미술관(gallery) 추가 (2026-12): 이미 만들어 둔 DB에도 gallery 기록이 들어가도록 검사 조건을 바꾼다.
+-- 여러 번 실행해도 안전하다.
+alter table public.events drop constraint if exists events_room_check;
+alter table public.events add constraint events_room_check
+  check (room in ('cafeteria', 'meetup', 'study', 'recycle', 'wall', 'lounge', 'gallery'));

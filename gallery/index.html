@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>미술관 — 살아있는 생활관</title>
+  <meta name="description" content="LnL 학생자율세미나 2회차에 조원들이 만든 미디어아트 작품 5점">
+  <meta name="theme-color" content="#141A2E">
+  <link rel="stylesheet" href="../shared/design.css">
+  <script src="../shared/lnl.js"></script>
+  <style>
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      --lnl-font-body: var(--lnl-font-pixel);
+      --lnl-font-title: var(--lnl-font-pixel-title);
+      background: var(--night);
+      color: var(--paper);
+      font-family: var(--lnl-font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+    .gallery {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px max(40px, env(safe-area-inset-bottom));
+    }
+    .gallery__title {
+      margin: 0;
+      font-family: var(--lnl-font-title);
+      font-weight: 400;
+      font-size: 28px;
+      color: var(--gold-light);
+    }
+    .gallery__intro { margin: 8px 0 28px; font-size: 13px; line-height: 1.6; opacity: 0.8; }
+
+    .works {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    @media (min-width: 640px) { .works { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1000px) { .works { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    /* 카드 전체가 작품으로 가는 링크 */
+    .work__link {
+      display: block;
+      color: inherit;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* 금색 액자: 두꺼운 금 테두리 + 안쪽 금빛 선 + 어두운 매트 */
+    .work__frame {
+      position: relative;
+      display: block;
+      padding: 12px;
+      border: 8px solid var(--gold);
+      border-radius: var(--lnl-radius);
+      background: var(--night);
+      box-shadow: inset 0 0 0 2px var(--gold-light), 0 6px 18px rgba(20, 26, 46, 0.6);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .work__link:hover .work__frame,
+    .work__link:focus-visible .work__frame {
+      transform: translateY(-3px);
+      box-shadow: inset 0 0 0 2px var(--gold-light), 0 0 0 3px var(--gold-light), 0 10px 24px rgba(20, 26, 46, 0.7);
+    }
+    .work__link:focus-visible { outline: none; }
+    .work__art {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border: 1px solid rgba(242, 213, 138, 0.25);
+    }
+    .work__badge {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      padding: 3px 8px;
+      border-radius: var(--lnl-radius);
+      background: var(--gold-light);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    /* 액자 아래 작품 이름표 */
+    .work__label { margin-top: 14px; padding-left: 10px; border-left: 3px solid var(--room-gallery); }
+    .work__title {
+      margin: 0;
+      font-family: var(--lnl-font-title);
+      font-weight: 400;
+      font-size: 20px;
+      color: var(--gold-light);
+    }
+    .work__owner { margin: 4px 0 0; font-size: 13px; }
+    .work__how { margin: 6px 0 0; font-size: 12px; line-height: 1.6; opacity: 0.8; }
+    .work__back { margin: 8px 0 0 13px; font-size: 11px; opacity: 0.55; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .work__frame { transition: none; }
+    }
+  </style>
+</head>
+<body data-room="gallery">
+  <main class="gallery">
+    <h1 class="gallery__title">미술관</h1>
+    <p class="gallery__intro">학생자율세미나 2회차에 조원들이 만든 미디어아트 작품 5점이에요. 액자를 누르면 작품이 열려요.</p>
+    <ul id="works" class="works"></ul>
+  </main>
+
+  <script type="module">
+    import { ROOMS } from '../main/rooms.js';
+
+    const LNL = window.LNL;
+    LNL.header('미술관');
+
+    const works = ROOMS.find((r) => r.id === 'gallery').apps;
+    const list = document.getElementById('works');
+    const calm = LNL.reduceMotion;
+    const cs = getComputedStyle(document.documentElement);
+    // 액자 안 그림은 이 두 색만 쓴다
+    const GOLD = cs.getPropertyValue('--gold-light').trim() || '#F2D58A';
+    const ROSE = cs.getPropertyValue('--room-gallery').trim() || '#C75B7A';
+    const color = (i) => (i % 2 ? ROSE : GOLD);
+
+    // ── 작품마다 다른 생성형 패턴 (t: 초) ──
+    const PATTERNS = {
+      // 기억하는 연못: 퍼지는 물결과 헤엄치는 잉어 한 마리
+      pond(g, w, h, t) {
+        const sources = [[0.3, 0.4], [0.7, 0.62], [0.5, 0.2]];
+        const maxR = Math.max(w, h) * 0.55;
+        g.lineWidth = 1.5;
+        sources.forEach(([sx, sy], s) => {
+          for (let k = 0; k < 5; k++) {
+            const r = (t * 22 + k * (maxR / 5) + s * 17) % maxR;
+            g.globalAlpha = Math.max(0, 1 - r / maxR) * 0.9;
+            g.strokeStyle = color(k + s);
+            g.beginPath();
+            g.ellipse(sx * w, sy * h, r, r * 0.55, 0, 0, Math.PI * 2);
+            g.stroke();
+          }
+        });
+        g.globalAlpha = 1;
+        const a = t * 0.6;
+        const x = w * (0.5 + 0.3 * Math.cos(a));
+        const y = h * (0.5 + 0.25 * Math.sin(a * 2));
+        const dir = Math.atan2(0.5 * Math.cos(a * 2) * h, -0.3 * Math.sin(a) * w);
+        g.save();
+        g.translate(x, y);
+        g.rotate(dir);
+        g.fillStyle = GOLD;
+        g.beginPath(); g.ellipse(0, 0, w * 0.05, w * 0.022, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = ROSE;
+        g.beginPath(); g.moveTo(-w * 0.045, 0); g.lineTo(-w * 0.08, -w * 0.02); g.lineTo(-w * 0.08, w * 0.02); g.closePath(); g.fill();
+        g.restore();
+      },
+      // 바람이 머무는 오후: 흐르는 곡선 다발
+      wind(g, w, h, t) {
+        const n = 12;
+        g.lineWidth = 2;
+        for (let i = 0; i < n; i++) {
+          const base = h * (0.12 + (0.76 * i) / (n - 1));
+          g.strokeStyle = color(i);
+          g.globalAlpha = 0.45 + 0.55 * ((i % 3) / 2);
+          g.setLineDash([w * 0.18, w * 0.08]);
+          g.lineDashOffset = -t * 60 - i * 13;
+          g.beginPath();
+          for (let x = 0; x <= w; x += 6) {
+            const y = base + Math.sin(x * 0.018 + t * 1.2 + i * 0.6) * h * 0.05;
+            x ? g.lineTo(x, y) : g.moveTo(x, y);
+          }
+          g.stroke();
+        }
+        g.setLineDash([]);
+        g.globalAlpha = 1;
+      },
+      // 데굴데굴: 바닥을 굴러가는 원들
+      roll(g, w, h, t) {
+        const ground = h * 0.82;
+        g.fillStyle = ROSE;
+        g.fillRect(0, ground, w, 2);
+        const balls = [[0.16, 1, 0], [0.1, 1.4, 0.35], [0.13, 0.8, 0.6], [0.07, 1.8, 0.85]];
+        balls.forEach(([rr, speed, off], i) => {
+          const r = rr * h;
+          const span = w + r * 2;
+          const x = ((t * 40 * speed + off * span) % span) - r;
+          const y = ground - r;
+          const ang = x / r;
+          g.strokeStyle = color(i);
+          g.lineWidth = 2;
+          g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
+          g.beginPath();
+          g.moveTo(x, y);
+          g.lineTo(x + Math.cos(ang) * r, y + Math.sin(ang) * r);
+          g.stroke();
+          g.fillStyle = color(i + 1);
+          g.beginPath(); g.arc(x + Math.cos(ang + 2) * r * 0.5, y + Math.sin(ang + 2) * r * 0.5, r * 0.15, 0, Math.PI * 2); g.fill();
+        });
+      },
+      // PLASTIC BLOOM: 천천히 도는 꽃잎
+      bloom(g, w, h, t) {
+        const flowers = [[0.36, 0.52, 0.3, 8, 1], [0.74, 0.34, 0.18, 6, -1.4]];
+        flowers.forEach(([fx, fy, fr, petals, spin]) => {
+          const cx = fx * w;
+          const cy = fy * h;
+          const R = fr * h;
+          for (let p = 0; p < petals; p++) {
+            const a = (p / petals) * Math.PI * 2 + t * 0.5 * spin;
+            g.save();
+            g.translate(cx, cy);
+            g.rotate(a);
+            g.globalAlpha = 0.85;
+            g.fillStyle = color(p);
+            g.beginPath(); g.ellipse(R * 0.55, 0, R * 0.5, R * 0.18, 0, 0, Math.PI * 2); g.fill();
+            g.restore();
+          }
+          g.globalAlpha = 1;
+          g.fillStyle = GOLD;
+          g.beginPath(); g.arc(cx, cy, R * 0.16, 0, Math.PI * 2); g.fill();
+        });
+      },
+      // Box: 겹치며 조금씩 도는 사각형
+      box(g, w, h, t) {
+        const n = 7;
+        g.lineWidth = 2;
+        for (let i = 0; i < n; i++) {
+          const s = h * (0.75 - i * 0.09);
+          const cx = w * (0.5 + 0.1 * Math.sin(t * 0.4 + i));
+          const cy = h * (0.5 + 0.06 * Math.cos(t * 0.5 + i));
+          g.save();
+          g.translate(cx, cy);
+          g.rotate(Math.sin(t * 0.3 + i * 0.5) * 0.4);
+          g.strokeStyle = color(i);
+          g.strokeRect(-s / 2, -s / 2, s, s);
+          if (i % 3 === 2) {
+            g.globalAlpha = 0.18;
+            g.fillStyle = color(i);
+            g.fillRect(-s / 2, -s / 2, s, s);
+            g.globalAlpha = 1;
+          }
+          g.restore();
+        }
+      },
+    };
+
+    // ── 액자 카드 만들기 ──
+    const arts = [];
+    for (const work of works) {
+      const li = document.createElement('li');
+      li.className = 'work';
+
+      const link = document.createElement('a');
+      link.className = 'work__link';
+      link.href = work.url;
+      link.setAttribute('aria-label', `${work.title} — ${work.owner} 작품 열기`);
+      link.setAttribute('data-lnl-ripple', '');
+
+      const frame = document.createElement('span');
+      frame.className = 'work__frame';
+      const canvas = document.createElement('canvas');
+      canvas.className = 'work__art';
+      canvas.setAttribute('aria-hidden', 'true');
+      frame.appendChild(canvas);
+      if (work.mobile) {
+        const badge = document.createElement('span');
+        badge.className = 'work__badge';
+        badge.textContent = '휴대폰으로 보면 더 좋아요';
+        frame.appendChild(badge);
+      }
+
+      const label = document.createElement('div');
+      label.className = 'work__label';
+      const title = document.createElement('h2');
+      title.className = 'work__title';
+      title.textContent = work.title;
+      const owner = document.createElement('p');
+      owner.className = 'work__owner';
+      owner.textContent = `만든 사람 · ${work.owner}`;
+      label.append(title, owner);
+      if (work.how) {
+        const how = document.createElement('p');
+        how.className = 'work__how';
+        how.textContent = work.how;
+        label.appendChild(how);
+      }
+      link.append(frame, label);
+
+      const back = document.createElement('p');
+      back.className = 'work__back';
+      back.textContent = '작품에서 돌아올 때는 뒤로 가기';
+
+      // 액자를 누르면: 기록(view_work)을 남기고 금박 전환으로 작품을 연다
+      link.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+        e.preventDefault();
+        const wait = new Promise((r) => setTimeout(r, 600)); // 기록이 늦어도 0.6초 안에 출발
+        Promise.race([LNL.emit('gallery', 'view_work'), wait]).then(() => LNL.go(work.url));
+      });
+
+      li.append(link, back);
+      list.appendChild(li);
+      arts.push({ canvas, draw: PATTERNS[work.id] || PATTERNS.box, visible: true });
+    }
+
+    // ── 그리기: 화면에 보이는 액자만 움직이고, 움직임 줄이기면 멈춘 그림 ──
+    function fit(a) {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = a.canvas.clientWidth;
+      const h = a.canvas.clientHeight;
+      a.canvas.width = Math.round(w * dpr);
+      a.canvas.height = Math.round(h * dpr);
+      a.w = w;
+      a.h = h;
+      a.dpr = dpr;
+    }
+    function paint(a, t) {
+      const g = a.canvas.getContext('2d');
+      g.setTransform(a.dpr, 0, 0, a.dpr, 0, 0);
+      g.clearRect(0, 0, a.w, a.h);
+      a.draw(g, a.w, a.h, t);
+    }
+    function paintAll(t) { arts.forEach((a) => { if (a.visible) paint(a, t); }); }
+
+    arts.forEach(fit);
+    const STILL = 3.2; // 멈춘 그림으로 보여 줄 순간
+    if (calm) arts.forEach((a) => paint(a, STILL));
+
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => { arts.forEach(fit); if (calm) arts.forEach((a) => paint(a, STILL)); }, 150);
+    });
+
+    if (!calm) {
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((en) => {
+            const a = arts.find((x) => x.canvas === en.target);
+            if (a) a.visible = en.isIntersecting;
+          });
+        });
+        arts.forEach((a) => io.observe(a.canvas));
+      }
+      let raf = 0;
+      const loop = () => {
+        raf = requestAnimationFrame(loop);
+        paintAll(performance.now() / 1000);
+      };
+      const start = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(loop); };
+      const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+      document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+      paintAll(0);
+      start();
+    }
+  </script>
+</body>
+</html>
