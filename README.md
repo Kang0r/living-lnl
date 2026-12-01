@@ -4,8 +4,9 @@
 픽셀 아트로 그린 LnL **919C동·919D동**(각 1~9층, 층마다 방 4개)에 관객이 자기 호실을 넣으면 그 방에 **불이 켜지고**,
 두 동 아래 저층부의 공용 공간 6곳에서 조원들이 만든 방 앱 9개로 들어갑니다.
 
-- 미리보기 (GitHub Pages): https://kang0r.github.io/living-lnl/
-- 관객 참여: [`/live/`](https://kang0r.github.io/living-lnl/live/) · 발표 화면: [`/live/screen/`](https://kang0r.github.io/living-lnl/live/screen/)
+- **사이트 (Vercel):** https://living-lnl.vercel.app/
+- 관객 참여: [`/live/`](https://living-lnl.vercel.app/live/) · 발표 화면: [`/live/screen/`](https://living-lnl.vercel.app/live/screen/) · 미술관: [`/gallery/`](https://living-lnl.vercel.app/gallery/)
+- 예비 주소 (GitHub Pages, 같은 내용): https://kang0r.github.io/living-lnl/
 - 작업 규칙과 사양은 [`CLAUDE.md`](CLAUDE.md)를 먼저 읽어 주세요.
 
 > **실제 데이터로 동작합니다.** Supabase 프로젝트 `lnl-living-dorm`에 기록·호실 불빛·한 줄 남기기가 쌓이고,
@@ -56,8 +57,8 @@ python -m http.server 8000
 방 앱의 `<head>`에 두 줄을 넣고, 기록을 남길 곳에서 `LNL.emit`을 부릅니다.
 
 ```html
-<link rel="stylesheet" href="https://(통합 사이트 주소)/shared/design.css">
-<script src="https://(통합 사이트 주소)/shared/lnl.js"></script>
+<link rel="stylesheet" href="https://living-lnl.vercel.app/shared/design.css">
+<script src="https://living-lnl.vercel.app/shared/lnl.js"></script>
 <script>
   LNL.header('식당');                        // 맨 위 공통 상단바
   LNL.emit('cafeteria', 'view_menu');        // 기록 → 메인 창문 불빛 (실패해도 앱은 멈추지 않음)
@@ -75,13 +76,12 @@ python -m http.server 8000
 
 ## 배포 (Vercel)
 
-1. Vercel에서 이 GitHub 저장소를 Import 한다. (Framework: Other, 빌드 명령 없음)
-2. main에 합쳐지면 실제 사이트에 자동 배포되고, PR마다 미리보기 링크가 생긴다.
+1. Vercel 프로젝트 `living-lnl`이 이 저장소와 연결되어 있다. (Framework: Other, 빌드 명령 없음)
+2. main에 합쳐지면 https://living-lnl.vercel.app 에 자동 배포되고, PR마다 미리보기 링크가 생긴다.
 3. AI·식단 등 API 키는 Vercel 환경 변수에 넣고 `/api` 함수에서만 쓴다. 예: [`api/health.js`](api/health.js)
 
 ## 아직 정해지지 않은 것
 
-- 통합 사이트 주소 (Vercel 도메인) — 정해지면 방 앱 연결 코드의 `(통합 사이트 주소)`를 바꾼다.
 - 인트로의 'LnL 홈페이지 요소'는 지금 금박 조각으로 대신했다. 실제 홈페이지 캡처 이미지를 쓸지 정하기.
 - `meetups` 테이블 열과 '참여' 방식 (끼리 앱 담당과 상의)
 

@@ -1,5 +1,5 @@
 /* 살아있는 생활관 — 공통 스크립트
-   방 앱 9개가 <script src="https://(통합 사이트 주소)/shared/lnl.js">로 불러간다.
+   방 앱 9개가 <script src="https://living-lnl.vercel.app/shared/lnl.js">로 불러간다.
    ES 모듈이 아닌 일반 스크립트이며 window.LNL에 붙는다.
    LNL.header / LNL.emit / LNL.go 의 이름과 인자는 절대 바꾸지 않는다. 새 기능은 추가만 한다. */
 (function () {
