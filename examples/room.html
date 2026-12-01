@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>방 앱 연결 예시 — 식당</title>
-  <!-- 실제 방 앱에서는 ../ 대신 https://(통합 사이트 주소)/ 를 쓴다 -->
+  <!-- 실제 방 앱에서는 ../ 대신 https://living-lnl.vercel.app/ 를 쓴다 -->
   <link rel="stylesheet" href="../shared/design.css">
   <script src="../shared/lnl.js"></script>
   <style>
@@ -20,8 +20,8 @@
     <p>방 앱 맨 위에 공통 상단바가 붙고, 버튼을 누르면 <code>events</code>에 기록이 남아 메인 생활관의 식당 창문이 켜집니다.</p>
     <button id="emit" type="button" class="lnl-btn">메뉴 봤어요 기록하기</button>
     <p id="result" aria-live="polite"></p>
-    <pre>&lt;link rel="stylesheet" href="https://(통합 사이트 주소)/shared/design.css"&gt;
-&lt;script src="https://(통합 사이트 주소)/shared/lnl.js"&gt;&lt;/script&gt;
+    <pre>&lt;link rel="stylesheet" href="https://living-lnl.vercel.app/shared/design.css"&gt;
+&lt;script src="https://living-lnl.vercel.app/shared/lnl.js"&gt;&lt;/script&gt;
 &lt;script&gt;
   LNL.header('식당');
   button.onclick = () =&gt; LNL.emit('cafeteria', 'view_menu');

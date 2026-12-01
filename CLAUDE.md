@@ -31,7 +31,7 @@ LnL 생활관을 미디어아트로 그린 **메인 화면** 안에 조원들이
 - **빌드 도구 없음.** 순수 HTML / CSS / JavaScript(ES 모듈). npm 빌드, React, 번들러를 쓰지 않는다.
 - 외부 라이브러리는 CDN에서 **버전을 고정해** 불러온다.
   - 예: `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm`
-- 배포: GitHub 저장소 → **Vercel** (main에 합치면 실제 사이트에 자동 배포, PR마다 미리보기 링크 생성)
+- 배포: GitHub 저장소 → **Vercel** 프로젝트 `living-lnl` → https://living-lnl.vercel.app (main에 합치면 자동 배포, PR마다 미리보기 링크 생성)
 - 데이터: **Supabase** 프로젝트 1개
 - 메인 장면 그래픽: `<canvas>` 2D 또는 SVG. WebGL은 꼭 필요할 때만 쓴다.
 - **모바일 우선:** 폭 360px 휴대폰에서 먼저 확인하고, PC에서는 가운데 정렬한다.
@@ -196,7 +196,7 @@ LNL.go(url)
 // 금박 전환 효과 후 url로 이동한다.
 ```
 
-- `lnl.js`는 외부 사이트에서 `<script src="https://(통합 사이트 주소)/shared/lnl.js">`로 불러가므로 **ES 모듈이 아닌 일반 스크립트**로 만들고 `window.LNL`에 붙인다.
+- `lnl.js`는 외부 사이트에서 `<script src="https://living-lnl.vercel.app/shared/lnl.js">`로 불러가므로 **ES 모듈이 아닌 일반 스크립트**로 만들고 `window.LNL`에 붙인다.
 - Supabase 클라이언트는 `lnl.js` 안에서 동적 `import()`로 불러온다.
 
 ## 9. Supabase
