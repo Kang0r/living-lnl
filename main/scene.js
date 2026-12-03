@@ -114,7 +114,8 @@ export function resize(cssW, cssH) {
   view.H = Math.ceil(cssH / px);
   // 아래쪽 땅에는 공용 공간 버튼과 '내 방 불 켜기' 버튼이 올라간다
   view.groundY = view.H - Math.max(16, Math.floor(view.H * 0.2));
-  view.bx = Math.floor((view.W - BUILDING.w) / 2);
+  // 두 동(MAIN_W)이 화면 가운데에 오게 놓는다. 오른쪽 미술관 별관은 화면 밖으로 나가지 않을 만큼만 당긴다
+  view.bx = Math.min(Math.floor((view.W - MAIN_W) / 2), view.W - BUILDING.w);
   view.by = view.groundY - BUILDING.h;
   skyKey = '';
   makeStars();
