@@ -105,7 +105,7 @@
 <body data-room="gallery">
   <main class="gallery">
     <h1 class="gallery__title">미술관</h1>
-    <p class="gallery__intro">학생자율세미나 2회차에 조원들이 만든 미디어아트 작품 5점이에요. 액자를 누르면 작품이 열려요.</p>
+    <p class="gallery__intro">학생자율세미나 2회차에 조원들이 만든 미디어아트 작품 5점이에요. 액자를 누르면 작품이 새 탭에서 열려요.</p>
     <ul id="works" class="works"></ul>
   </main>
 
@@ -253,6 +253,8 @@
       const link = document.createElement('a');
       link.className = 'work__link';
       link.href = work.url;
+      link.target = '_blank';
+      link.rel = 'noopener';
       link.setAttribute('aria-label', `${work.title} — ${work.owner} 작품 열기`);
       link.setAttribute('data-lnl-ripple', '');
 
@@ -288,15 +290,10 @@
 
       const back = document.createElement('p');
       back.className = 'work__back';
-      back.textContent = '작품에서 돌아올 때는 뒤로 가기';
+      back.textContent = '작품은 새 탭에서 열려요';
 
-      // 액자를 누르면: 기록(view_work)을 남기고 금박 전환으로 작품을 연다
-      link.addEventListener('click', (e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
-        e.preventDefault();
-        const wait = new Promise((r) => setTimeout(r, 600)); // 기록이 늦어도 0.6초 안에 출발
-        Promise.race([LNL.emit('gallery', 'view_work'), wait]).then(() => LNL.go(work.url));
-      });
+      // 액자를 누르면: 작품은 링크(target=_blank)로 새 탭에서 열리고, 이 페이지는 남아서 기록(view_work)을 보낸다
+      link.addEventListener('click', () => { LNL.emit('gallery', 'view_work'); });
 
       li.append(link, back);
       list.appendChild(li);
